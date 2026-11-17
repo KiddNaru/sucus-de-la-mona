@@ -15,12 +15,13 @@ class AuthController extends Controller
 
         $credenciales = $request ->validate([
             'correo' =>'required|email',
-            'contrasenna' => 'required'
+            'contrasenna' => 'required',
         ]);
 
         if (Auth::attempt([
             'correo' => $credenciales['correo'],
-            'password' => $credenciales['contrasenna']
+            'password' => $credenciales['contrasenna'],
+            'activo' => 1
         ])) {
 
             $request->session()->regenerate();

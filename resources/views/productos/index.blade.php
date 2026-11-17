@@ -6,9 +6,95 @@
     <h1 class="mb-4">Productos</h1>
 
     <div class="mb-3">
-        <a href="{{ route('productos.create') }}" class="btn btn-primary">
-            Nuevo producto
-        </a>
+        @if(auth()->user()->rol?->nombre === 'Administrador')
+
+            <a href="{{ route('productos.create') }}" class="btn btn-primary">
+                Nuevo producto
+            </a>
+
+        @endif
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <form action="{{ route('productos.index') }}" method="GET">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Nombre</label>
+
+                        <input
+                            type="text"
+                            name="nombre"
+                            class="form-control"
+                            placeholder="Buscar por nombre"
+                            value="{{ request('nombre') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Categoría</label>
+
+                        <select name="id_categoria" class="form-select">
+
+                            <option value="">Todas las categorías</option>
+
+                            @foreach($categorias as $categoria)
+                                <option
+                                    value="{{ $categoria->id_categoria }}"
+                                    @selected(request('id_categoria') == $categoria->id_categoria)
+                                >
+                                    {{ $categoria->nombre }}
+                                </option>
+                            @endforeach
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Stock mínimo</label>
+
+                        <input
+                            type="number"
+                            name="stock_min"
+                            class="form-control"
+                            min="0"
+                            value="{{ request('stock_min') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Stock máximo</label>
+
+                        <input
+                            type="number"
+                            name="stock_max"
+                            class="form-control"
+                            min="0"
+                            value="{{ request('stock_max') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Buscar
+                        </button>
+
+                        <a
+                            href="{{ route('productos.index') }}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Limpiar
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
     </div>
 
     @if (session('success'))

@@ -37,21 +37,30 @@
                         Ventas
                     </a>
 
-                    <a href="{{ route('reportes.index') }}" class="nav-link text-white">
-                        Reportes
-                    </a>
 
                     <a href="{{ route('productos.index') }}" class="nav-link text-white">
                         Productos
                     </a>
 
-                    <a href="{{ route('categorias.index') }}" class="nav-link text-white">
-                        Categorías
-                    </a>
+                    @if(auth()->user()->rol?->nombre === 'Administrador')
 
-                    <a href="{{ route('usuarios.index') }}" class="nav-link text-white">
-                        Usuarios
-                    </a>
+                        <a href="{{ route('categorias.index') }}" class="nav-link text-white">
+                            Categorías
+                        </a>
+
+                        <a href="{{ route('reportes.index') }}" class="nav-link text-white">
+                            Reportes
+                        </a>
+
+                        <a href="{{ route('stock.index') }}" class="nav-link text-white">
+                            Movimientos de stock
+                        </a>
+
+                        <a href="{{ route('usuarios.index') }}" class="nav-link text-white">
+                            Usuarios
+                        </a>
+
+                    @endif
                 </nav>
                 <hr>
                 <form method="POST" action="{{ route('logout') }}">

@@ -76,6 +76,23 @@
                 @endif
             </div>
 
+            <div class="mb-3">
+                <h5>Imagen del producto</h5>
+
+                @if($producto->imagen)
+                    <img
+                        src="{{ asset('storage/' . $producto->imagen) }}"
+                        alt="{{ $producto->nombre }}"
+                        class="img-thumbnail"
+                        style="max-width: 300px;"
+                    >
+                @else
+                    <p class="text-muted">
+                        Este producto no tiene imagen registrada.
+                    </p>
+                @endif
+            </div>
+
         </div>
     </div>
 

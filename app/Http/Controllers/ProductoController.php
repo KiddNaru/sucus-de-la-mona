@@ -2,104 +2,170 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\Producto;
 use App\Models\Categoria;
+use App\Models\MovimientoStock;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
-class ProductoController extends Controller
-{
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        $productos = Producto::with('categoria')->get();
+class ProductoController extends Controller{
 
-        return view('productos.index', compact('productos'));
+    public function index(Request $request){
+        $request->validate([
+            'nombre' => 'nullable|string|max:100',
+            'id_categoria' => 'nullable|integer|exists:categorias,id_categoria',
+            'stock_min' => 'nullable|integer|min:0',
+            'stock_max' => 'nullable|integer|min:0'
+        ]);
+
+        $consulta = Producto::with('categoria');
+
+        if ($request->filled('nombre')){
+            $consulta->where('nombre', 'like', '%' . $request->nombre . '%');
+        }
+
+        if ($request->filled('id_categoria')){
+            $consulta->where('id_categoria', $request->id_categoria);
+        }
+
+        if ($request->filled('stock_min')){
+            $consulta->where('stock', '>=', $request->stock_min);
+        }
+
+        if ($request->filled('stock_max')){
+            $consulta->where('stock','<=', $request->stock_max);
+        }
+
+        $productos = $consulta->get();
+
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('productos.index', compact('productos', 'categorias'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $categorias = Categoria::all();
+
+    public function create(){
+        $categorias = Categoria::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
 
         return view('productos.create', compact('categorias'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        // dd($request->all()); // dd = Dump and Die, osea envia la informacion y luego mata la ejecucion, el all toma todos los atributos del objeto request
-
+    
+    public function store(Request $request){
         $datos = $request->validate([
-
-            'id_categoria' =>'required|exists:categorias,id_categoria',
+            'id_categoria' => ['required','integer',Rule::exists('categorias', 'id_categoria')->where('activo', true)],
             'nombre' => 'required|string|max:100',
             'descripcion' => 'nullable|string|max:255',
             'precio' => 'required|integer|min:0',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0|max:65535',
             'activo' => 'nullable|boolean',
-
+            'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
         ]);
 
         $datos['activo'] = $request->has('activo');
 
-        Producto::create($datos);
+        $rutaImagen = null;
 
-        return redirect() -> route('productos.index') -> with('success', 'Producto creado correctamente');
+        if ($request->hasFile('imagen')) {
+            $rutaImagen = $request->file('imagen')->store('productos', 'public');
+
+            $datos['imagen'] = $rutaImagen;
+        }
+
+        try {
+            DB::transaction(function () use ($datos) {
+
+                $producto = Producto::create($datos);
+
+                if ($producto->stock > 0) {
+                    MovimientoStock::create([
+                        'id_producto' => $producto->id_producto,
+                        'id_usuario' => Auth::id(),
+                        'tipo' => 'entrada',
+                        'cantidad' => $producto->stock,
+                        'stock_anterior' => 0,
+                        'stock_nuevo' => $producto->stock,
+                        'motivo' => 'Stock inicial del producto'
+                    ]);
+                }
+
+            });
+
+        } catch (\Throwable $e) {
+
+            if ($rutaImagen) {
+                Storage::disk('public')->delete($rutaImagen);
+            }
+
+            throw $e;
+        }
+
+        return redirect()
+            ->route('productos.index')
+            ->with('success', 'Producto registrado correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Producto $producto)
-    {
+
+    public function show(Producto $producto){
         $producto->load('categoria');
 
         return view('productos.show', compact('producto'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Producto $producto)
-    {
-        $categorias = Categoria::all();
+    public function edit(Producto $producto){
+        $categorias = Categoria::where('activo', true)
+            ->orWhere('id_categoria', $producto->id_categoria)
+            ->orderBy('nombre')
+            ->get();
 
         return view('productos.edit', compact('producto', 'categorias'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Producto $producto)
-    {
+
+    public function update(Request $request, Producto $producto){
         $datos = $request->validate([
-
-            'id_categoria' =>'required|exists:categorias,id_categoria',
-            'nombre' => 'required|string|max:100',
-            'descripcion' => 'nullable|string|max:255',
-            'precio' => 'required|integer|min:0',
-            'stock' => 'required|integer|min:0',
-            'activo' => 'nullable|boolean',
-
+        'id_categoria' => ['required','integer',
+            Rule::exists('categorias', 'id_categoria')
+                ->where(function ($consulta) use ($producto) {
+                    $consulta->where('activo', true)
+                        ->orWhere('id_categoria', $producto->id_categoria);
+                })
+        ],
+        'nombre' => 'required|string|max:100',
+        'descripcion' => 'nullable|string|max:255',
+        'precio' => 'required|integer|min:0',
+        'activo' => 'nullable|boolean',
+        'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
         ]);
 
-        $producto -> update($datos);
+        $datos['activo'] = $request->has('activo');
 
-        return redirect() -> route('productos.show', $producto->id_producto) -> with('success', 'Producto actualizado correctamente');
+        $imagenAnterior = $producto->imagen;
+
+        if ($request->hasFile('imagen')) {
+            $datos['imagen'] = $request->file('imagen')
+                ->store('productos', 'public');
+        }
+
+        $producto->update($datos);
+
+        if ($request->hasFile('imagen') && $imagenAnterior) {
+            Storage::disk('public')->delete($imagenAnterior);
+        }
+
+        return redirect()
+            ->route('productos.show', $producto->id_producto)
+            ->with('success', 'Producto actualizado correctamente.');
 
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Producto $producto)
-    {
+
+    public function destroy(Producto $producto){
         $producto->activo = false;
         $producto->save();
 

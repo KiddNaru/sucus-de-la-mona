@@ -21,7 +21,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('productos.store') }}">
+            <form method="POST" action="{{ route('productos.store') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="mb-3">
                     <label for="nombre" class="form-label"> Nombre </label>
@@ -73,6 +73,30 @@
                     <input type="checkbox" class="form-check-input" id="activo" name="activo" value="1" checked>
 
                     <label for="activo" class="form-check-label"> Producto activo </label>
+                </div>
+
+                <div class="mb-3">
+                    <label for="imagen" class="form-label">
+                        Imagen del producto
+                    </label>
+
+                    <input
+                        type="file"
+                        id="imagen"
+                        name="imagen"
+                        class="form-control @error('imagen') is-invalid @enderror"
+                        accept=".jpg,.jpeg,.png,.webp"
+                    >
+
+                    @error('imagen')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                    <div class="form-text">
+                        Formatos permitidos: JPG, PNG y WebP. Maximo 5 MB.
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-success"> Guardar producto </button>

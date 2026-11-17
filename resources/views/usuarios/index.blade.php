@@ -1,166 +1,98 @@
-@extends('layouts.app')
 
-@section('titulo', 'Usuarios')
+@extends('layouts.app')
 
 @section('contenido')
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Usuarios</h2>
 
-        <h1>Usuarios</h1>
+    <a href="{{ route('usuarios.create') }}" class="btn btn-primary">
+        Nuevo usuario
+    </a>
+</div>
 
-        <button type="button" class="btn btn-primary">
-            Nuevo usuario
-        </button>
-
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
     </div>
+@endif
 
-    <div class="card">
-
-        <div class="card-body">
-
-            <table class="table table-striped align-middle">
-
-                <thead>
-
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Correo</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <tr>
-                        <td>1</td>
-
-                        <td>
-                            Administrador Principal
-                        </td>
-
-                        <td>
-                            admin@sistema.cl
-                        </td>
-
-                        <td>
-                            <span class="badge bg-primary">
-                                Administrador
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                Activo
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-info btn-sm">
-                                Ver
-                            </button>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-
-                        <td>
-                            Trabajador Ejemplo
-                        </td>
-
-                        <td>
-                            trabajador@sistema.cl
-                        </td>
-
-                        <td>
-                            <span class="badge bg-secondary">
-                                Trabajador
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                Activo
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-info btn-sm">
-                                Ver
-                            </button>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-
-                        <td>
-                            Usuario Desactivado
-                        </td>
-
-                        <td>
-                            inactivo@sistema.cl
-                        </td>
-
-                        <td>
-                            <span class="badge bg-secondary">
-                                Trabajador
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-dark">
-                                Inactivo
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-info btn-sm">
-                                Ver
-                            </button>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-secondary btn-sm" disabled>
-                                Desactivado
-                            </button>
-
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+@if($errors->any())
+    <div class="alert alert-danger">
+        @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
     </div>
+@endif
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($usuarios as $usuario)
+                    <tr>
+                        <td>{{ $usuario->id_usuario }}</td>
+                        <td>{{ $usuario->nombre }}</td>
+                        <td>{{ $usuario->correo }}</td>
+                        <td>{{ $usuario->rol?->nombre ?? 'Sin rol' }}</td>
+
+                        <td>
+                            @if($usuario->activo)
+                                <span class="badge bg-success">Activo</span>
+                            @else
+                                <span class="badge bg-secondary">Inactivo</span>
+                            @endif
+                        </td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a
+                                    href="{{ route('usuarios.edit', $usuario) }}"
+                                    class="btn btn-sm btn-warning"
+                                >
+                                    Editar
+                                </a>
+
+                                @if(auth()->id() != $usuario->id_usuario)
+                                    <form
+                                        action="{{ route('usuarios.estado', $usuario) }}"
+                                        method="POST"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm {{ $usuario->activo ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                        >
+                                            {{ $usuario->activo ? 'Desactivar' : 'Activar' }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No hay usuarios registrados.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 
 @endsection

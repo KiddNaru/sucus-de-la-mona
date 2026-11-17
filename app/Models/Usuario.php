@@ -20,6 +20,7 @@ class Usuario extends Authenticatable
         'nombre',
         'correo',
         'contrasenna',
+        'activo'
     ];
 
     protected $hidden = [
@@ -29,5 +30,9 @@ class Usuario extends Authenticatable
     public function getAuthPasswordName(): string
     {
         return 'contrasenna';
+    }
+
+    public function rol(){
+        return $this->belongsTo(Rol::class, 'id_rol', 'id_rol');
     }
 }

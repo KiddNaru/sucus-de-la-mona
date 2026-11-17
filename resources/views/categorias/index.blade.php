@@ -1,177 +1,88 @@
-@extends('layouts.app')
 
-@section('titulo', 'Categorías')
+@extends('layouts.app')
 
 @section('contenido')
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Categorías</h2>
 
-        <h1>Categorías</h1>
+    <a href="{{ route('categorias.create') }}" class="btn btn-primary">
+        Nueva categoría
+    </a>
+</div>
 
-        <button
-            type="button"
-            class="btn btn-primary"
-        >
-            Nueva categoría
-        </button>
-
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
     </div>
+@endif
 
-    <div class="card">
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Productos asociados</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
 
-        <div class="card-body">
-
-            <table class="table table-striped align-middle">
-
-                <thead>
-
+            <tbody>
+                @forelse($categorias as $categoria)
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
+                        <td>{{ $categoria->id_categoria }}</td>
 
-                </thead>
+                        <td>{{ $categoria->nombre }}</td>
 
-                <tbody>
-
-                    <tr>
-                        <td>1</td>
+                        <td>{{ $categoria->productos_count }}</td>
 
                         <td>
-                            Suculentas
+                            @if($categoria->activo)
+                                <span class="badge bg-success">Activa</span>
+                            @else
+                                <span class="badge bg-secondary">Inactiva</span>
+                            @endif
                         </td>
 
                         <td>
-                            <span class="badge bg-success">
-                                Activa
-                            </span>
-                        </td>
+                            <div class="d-flex gap-2">
+                                <a
+                                    href="{{ route('categorias.edit', $categoria) }}"
+                                    class="btn btn-sm btn-warning"
+                                >
+                                    Editar
+                                </a>
 
-                        <td>
+                                <form
+                                    action="{{ route('categorias.estado', $categoria) }}"
+                                    method="POST"
+                                >
+                                    @csrf
+                                    @method('PATCH')
 
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-
-                        <td>
-                            Maceteros
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                Activa
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm {{ $categoria->activo ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                    >
+                                        {{ $categoria->activo ? 'Desactivar' : 'Activar' }}
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
-
+                @empty
                     <tr>
-                        <td>3</td>
-
-                        <td>
-                            Insumos
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                Activa
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
+                        <td colspan="5" class="text-center text-muted">
+                            No hay categorías registradas.
                         </td>
                     </tr>
-
-                    <tr>
-                        <td>4</td>
-
-                        <td>
-                            Accesorios de Jardinería
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                Activa
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-danger btn-sm">
-                                Desactivar
-                            </button>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>5</td>
-
-                        <td>
-                            Categoría de ejemplo
-                        </td>
-
-                        <td>
-                            <span class="badge bg-secondary">
-                                Inactiva
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <button type="button" class="btn btn-warning btn-sm">
-                                Editar
-                            </button>
-
-                            <button type="button" class="btn btn-secondary btn-sm" disabled>
-                                Desactivada
-                            </button>
-
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+                @endforelse
+            </tbody>
+        </table>
     </div>
+</div>
 
 @endsection

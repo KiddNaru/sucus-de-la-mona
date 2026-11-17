@@ -28,6 +28,7 @@
             <form
                 method="POST"
                 action="{{ route('productos.update', $producto->id_producto) }}"
+                enctype="multipart/form-data"
             >
 
                 @csrf
@@ -76,11 +77,25 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="stock" class="form-label">
-                        Stock
-                    </label>
+                    <label class="form-label">Stock actual</label>
 
-                    <input type="number" class="form-control" id="stock" name="stock" min="0" value="{{ old('stock', $producto->stock) }}" required>
+                    <input
+                        type="number"
+                        class="form-control"
+                        value="{{ $producto->stock }}"
+                        readonly
+                    >
+
+                    <div class="form-text">
+                        Las existencias se modifican desde el módulo de movimientos de stock.
+                    </div>
+
+                    <a
+                        href="{{ route('stock.index') }}"
+                        class="btn btn-outline-primary mt-2"
+                    >
+                        Ir a movimientos de stock
+                    </a>
                 </div>
 
                 <input type="hidden" name="activo" value="0"
@@ -97,6 +112,30 @@
                 <button type="submit" class="btn btn-success">
                     Guardar cambios
                 </button>
+
+                <div class="mb-3">
+                    <label for="imagen" class="form-label">
+                        Imagen del producto
+                    </label>
+
+                    <input
+                        type="file"
+                        id="imagen"
+                        name="imagen"
+                        class="form-control @error('imagen') is-invalid @enderror"
+                        accept=".jpg,.jpeg,.png,.webp"
+                    >
+
+                    @error('imagen')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                    <div class="form-text">
+                        Formatos permitidos: JPG, PNG y Webp. Maximo 5 MB.
+                    </div>
+                </div>
 
                 <a href="{{ route('productos.show', $producto->id_producto) }}" class="btn btn-secondary">
                     Cancelar
