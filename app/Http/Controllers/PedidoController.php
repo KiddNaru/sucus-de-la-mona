@@ -69,13 +69,27 @@ class PedidoController extends Controller
             }
         }
 
+
         if ($request->filled('desde')) {
-            $consulta->whereDate('fecha_creacion', '>=', $request->desde);
+
+            $desde = \Carbon\Carbon::parse(
+                $request->desde,
+                'America/Santiago'
+            )->startOfDay()->setTimezone(config('app.timezone'));
+
+            $consulta->where('fecha_creacion', '>=', $desde);
         }
 
         if ($request->filled('hasta')) {
-            $consulta->whereDate('fecha_creacion', '<=', $request->hasta);
+
+            $hasta = \Carbon\Carbon::parse(
+                $request->hasta,
+                'America/Santiago'
+            )->startOfDay()->addDay()->setTimezone(config('app.timezone'));
+
+            $consulta->where('fecha_creacion', '<', $hasta);
         }
+
 
         $pedidos = $consulta
             ->orderByDesc('fecha_creacion')
