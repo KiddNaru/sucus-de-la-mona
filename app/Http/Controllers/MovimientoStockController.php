@@ -94,6 +94,20 @@ class MovimientoStockController extends Controller
                 ]);
             }
 
+            $stockReservado = DB::table('detalle_pedido')
+                ->join('pedidos', 'pedidos.id_pedido', '=', 'detalle_pedido.id_pedido')
+                ->where('detalle_pedido.id_producto', $producto->id_producto)
+                ->whereIn('pedidos.estado', \App\Models\Pedido::ESTADOS_RESERVA)
+                ->where('pedidos.fecha_vencimiento', '>', now())
+                ->sum('detalle_pedido.cantidad');
+
+            if ($stockNuevo < $stockAnterior && $stockNuevo < $stockReservado) {
+                throw ValidationException::withMessages([
+                    'cantidad' => 'No puedes reducir el stock por debajo de las '
+                        . $stockReservado . ' unidades reservadas.'
+                ]);
+            }
+
             $cantidadMovimiento = abs($stockNuevo - $stockAnterior);
 
             $producto->stock = $stockNuevo;

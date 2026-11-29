@@ -41,4 +41,23 @@ class Pedido extends Model
     {
         return $this->hasMany(DetallePedido::class, 'id_pedido', 'id_pedido');
     }
+
+    public const ESTADOS_RESERVA = ['pendiente', 'confirmado'];
+
+    public function estadoActual(): string
+    {
+        if (
+            in_array($this->estado, self::ESTADOS_RESERVA, true) &&
+            $this->fecha_vencimiento->lte(now())
+        ) {
+            return 'vencido';
+        }
+
+        return $this->estado;
+    }
+
+    public function venta()
+    {
+        return $this->hasOne(Venta::class, 'id_pedido', 'id_pedido');
+    }
 }

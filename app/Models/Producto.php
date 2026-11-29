@@ -34,4 +34,9 @@ class Producto extends Model
     {
         return $this->hasMany(DetallePedido::class, 'id_producto', 'id_producto');
     }
+
+    public function detallesVenta()
+    {
+        return $this->hasMany(DetalleVenta::class, 'id_producto', 'id_producto');
+    }
 }

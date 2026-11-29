@@ -1,126 +1,340 @@
 @extends('layouts.app')
 
-@section('titulo', 'Inicio')
-
 @section('contenido')
 
-    <h1 class="mb-4">
-        Panel de Control
-    </h1>
+<div class="mb-4">
 
+    <h2>Panel de control</h2>
 
-    <div class="row">
+    <p class="text-muted">
+        Bienvenido, {{ auth()->user()->nombre }}.
+        Consulta el estado actual del negocio.
+    </p>
 
-        <div class="col-md-4 mb-3">
-            <div class="card">
-                <div class="card-body">
+</div>
 
-                    <h5 class="card-title">
-                        Pedidos pendientes
-                    </h5>
+{{-- INDICADORES PRINCIPALES --}}
 
-                    <h2>
-                        5
-                    </h2>
+<div class="row g-3 mb-4">
 
-                    <p class="text-muted mb-0">
-                        Pedidos actualmente pendientes.
-                    </p>
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
 
-                </div>
+                <p class="text-muted mb-2">Total vendido hoy</p>
+
+                <h3 class="text-success mb-0">
+                    ${{ number_format($totalVentasHoy, 0, ',', '.') }}
+                </h3>
+
             </div>
         </div>
+    </div>
 
-        <div class="col-md-4 mb-3">
-            <div class="card">
-                <div class="card-body">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
 
-                    <h5 class="card-title">
-                        Productos registrados
-                    </h5>
+                <p class="text-muted mb-2">Ventas de hoy</p>
 
-                    <h2>
-                        24
-                    </h2>
+                <h3 class="mb-0">
+                    {{ $cantidadVentasHoy }}
+                </h3>
 
-                    <p class="text-muted mb-0">
-                        Productos registrados en el catálogo.
-                    </p>
-
-                </div>
             </div>
         </div>
+    </div>
 
-        <div class="col-md-4 mb-3">
-            <div class="card">
-                <div class="card-body">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
 
-                    <h5 class="card-title">
-                        Productos con bajo stock
-                    </h5>
+                <p class="text-muted mb-2">Pedidos pendientes</p>
 
-                    <h2>
-                        3
-                    </h2>
+                <h3 class="text-warning mb-0">
+                    {{ $pedidosPendientes }}
+                </h3>
 
-                    <p class="text-muted mb-0">
-                        Productos que requieren reposición.
-                    </p>
-
-                </div>
             </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <p class="text-muted mb-2">Pedidos confirmados</p>
+
+                <h3 class="text-primary mb-0">
+                    {{ $pedidosConfirmados }}
+                </h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <p class="text-muted mb-2">Productos activos</p>
+
+                <h3 class="mb-0">
+                    {{ $productosActivos }}
+                </h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <p class="text-muted mb-2">Productos con bajo stock</p>
+
+                <h3 class="text-danger mb-0">
+                    {{ $productosBajoStock }}
+                </h3>
+
+                <small class="text-muted">
+                    5 unidades disponibles o menos
+                </small>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{{-- ACCESOS RAPIDOS --}}
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <strong>Accesos rápidos</strong>
+    </div>
+
+    <div class="card-body">
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ route('pedidos.index') }}" class="btn btn-primary">
+                Gestionar pedidos
+            </a>
+
+            <a href="{{ route('ventas.create') }}" class="btn btn-success">
+                Registrar venta
+            </a>
+
+            <a href="{{ route('productos.index') }}" class="btn btn-outline-primary">
+                Consultar productos
+            </a>
+
+            @if(auth()->user()?->rol?->nombre === 'Administrador')
+
+                <a href="{{ route('stock.index') }}" class="btn btn-outline-secondary">
+                    Gestionar inventario
+                </a>
+
+                <a href="{{ route('reportes.index') }}" class="btn btn-outline-secondary">
+                    Ver reportes
+                </a>
+
+            @endif
+
+            <a href="{{ route('catalogo.index') }}" class="btn btn-outline-success">
+                Ver catálogo público
+            </a>
+
         </div>
 
     </div>
 
-    <div class="card mt-3">
+</div>
 
-        <div class="card-header">
-            Últimos pedidos
-        </div>
+{{-- ULTIMOS PEDIDOS --}}
 
-        <div class="card-body">
+<div class="card mb-4">
 
-            <table class="table mb-0">
+    <div class="card-header d-flex justify-content-between align-items-center">
 
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Cliente</th>
-                        <th>Estado</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
+        <strong>Últimos pedidos</strong>
 
-                <tbody>
+        <a href="{{ route('pedidos.index') }}" class="btn btn-sm btn-outline-primary">
+            Ver todos
+        </a>
 
-                    <tr>
-                        <td>PED-0001</td>
-                        <td>Camila González</td>
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                Pendiente
-                            </span>
-                        </td>
-                        <td>$15.990</td>
-                    </tr>
-
-                    <tr>
-                        <td>PED-0002</td>
-                        <td>Diego Morales</td>
-                        <td>
-                            <span class="badge bg-success">
-                                Listo para retiro
-                            </span>
-                        </td>
-                        <td>$24.500</td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
     </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @forelse($ultimosPedidos as $pedido)
+
+                    @php
+                        $estado = $pedido->estadoActual();
+
+                        $color = match($estado) {
+                            'pendiente' => 'warning',
+                            'confirmado' => 'primary',
+                            'completado' => 'success',
+                            'cancelado' => 'danger',
+                            default => 'secondary'
+                        };
+                    @endphp
+
+                    <tr>
+
+                        <td>{{ $pedido->codigo_pedido }}</td>
+
+                        <td>{{ $pedido->cliente->nombre }}</td>
+
+                        <td>
+                            {{ $pedido->fecha_creacion->timezone('America/Santiago')->format('d/m/Y H:i') }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-{{ $color }}">
+                                {{ ucfirst($estado) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${{ number_format($pedido->total, 0, ',', '.') }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ route('pedidos.show', $pedido) }}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Ver detalle
+                            </a>
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No hay pedidos registrados.
+                        </td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{{-- ULTIMAS VENTAS --}}
+
+<div class="card mb-4">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+
+        <strong>Últimas ventas</strong>
+
+        <a href="{{ route('ventas.index') }}" class="btn btn-sm btn-outline-primary">
+            Ver todas
+        </a>
+
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead>
+                <tr>
+                    <th>ID venta</th>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Responsable</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @forelse($ultimasVentas as $venta)
+
+                    <tr>
+
+                        <td>{{ $venta->id_venta }}</td>
+
+                        <td>
+                            {{ $venta->fecha_venta->timezone('America/Santiago')->format('d/m/Y H:i') }}
+                        </td>
+
+                        <td>
+
+                            @if($venta->id_pedido)
+                                <span class="badge bg-primary">
+                                    Pedido
+                                </span>
+                            @else
+                                <span class="badge bg-success">
+                                    Presencial
+                                </span>
+                            @endif
+
+                        </td>
+
+                        <td>{{ $venta->usuario->nombre }}</td>
+
+                        <td>
+                            ${{ number_format($venta->total, 0, ',', '.') }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ route('ventas.show', $venta) }}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Ver detalle
+                            </a>
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No hay ventas registradas.
+                        </td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
 
 @endsection

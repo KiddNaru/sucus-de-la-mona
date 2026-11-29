@@ -1,69 +1,223 @@
 @extends('layouts.app')
 
-@section('titulo', 'Ventas')
-
 @section('contenido')
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Ventas</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
 
-        <button type="button" class="btn btn-primary">
-            Registrar venta
-        </button>
+    <div>
+        <h2>Ventas</h2>
+
+        <p class="text-muted mb-0">
+            Consulta las ventas registradas en el sistema.
+        </p>
     </div>
 
-    <div class="card">
-        <div class="card-body">
+    <a href="{{ route('ventas.create') }}" class="btn btn-success">
+        Registrar venta presencial
+    </a>
 
-            <table class="table table-striped align-middle">
+</div>
 
-                <thead>
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+
+@if($errors->any())
+    <div class="alert alert-danger">
+        @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
+    </div>
+@endif
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <form action="{{ route('ventas.index') }}" method="GET">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-2">
+
+                    <label class="form-label">ID venta</label>
+
+                    <input
+                        type="number"
+                        name="id_venta"
+                        class="form-control"
+                        min="1"
+                        value="{{ request('id_venta') }}"
+                    >
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">Código de pedido</label>
+
+                    <input
+                        type="text"
+                        name="codigo"
+                        class="form-control"
+                        value="{{ request('codigo') }}"
+                        placeholder="Código asociado"
+                    >
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">Tipo de venta</label>
+
+                    <select name="tipo" class="form-select">
+
+                        <option value="">Todas</option>
+
+                        <option
+                            value="pedido"
+                            @selected(request('tipo') === 'pedido')
+                        >
+                            Desde pedido
+                        </option>
+
+                        <option
+                            value="presencial"
+                            @selected(request('tipo') === 'presencial')
+                        >
+                            Presencial
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label class="form-label">Desde</label>
+
+                    <input
+                        type="date"
+                        name="desde"
+                        class="form-control"
+                        value="{{ request('desde') }}"
+                    >
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label class="form-label">Hasta</label>
+
+                    <input
+                        type="date"
+                        name="hasta"
+                        class="form-control"
+                        value="{{ request('hasta') }}"
+                    >
+
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        Buscar
+                    </button>
+
+                    <a
+                        href="{{ route('ventas.index') }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+    <div class="card-body table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead>
+                <tr>
+                    <th>ID venta</th>
+                    <th>Fecha</th>
+                    <th>Tipo de venta</th>
+                    <th>Pedido asociado</th>
+                    <th>Responsable</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @forelse($ventas as $venta)
+
                     <tr>
-                        <th>ID</th>
-                        <th>Fecha</th>
-                        <th>Cliente</th>
-                        <th>Pedido</th>
-                        <th>Responsable</th>
-                        <th>Total</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
+                        <td>{{ $venta->id_venta }}</td>
 
-                <tbody>
-
-                    <tr>
-                        <td>1</td>
-                        <td>25-09-2026</td>
-                        <td>Fernanda Soto</td>
-                        <td>PED-0003</td>
-                        <td>Administrador Principal</td>
-                        <td>$18.990</td>
                         <td>
-                            <button type="button" class="btn btn-info btn-sm">
-                                Ver
-                            </button>
+                            {{ $venta->fecha_venta->timezone('America/Santiago')->format('d/m/Y H:i') }}
+                        </td>
+
+                        <td>
+                            @if($venta->id_pedido)
+                                <span class="badge bg-primary">Pedido</span>
+                            @else
+                                <span class="badge bg-success">Presencial</span>
+                            @endif
+                        </td>
+
+                        <td>
+                            {{ $venta->pedido?->codigo_pedido ?? 'No aplica' }}
+                        </td>
+
+                        <td>{{ $venta->usuario->nombre }}</td>
+
+                        <td>
+                            ${{ number_format($venta->total, 0, ',', '.') }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ route('ventas.show', $venta) }}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Ver detalle
+                            </a>
                         </td>
                     </tr>
 
+                @empty
+
                     <tr>
-                        <td>2</td>
-                        <td>24-09-2026</td>
-                        <td>Javier López</td>
-                        <td>Venta directa</td>
-                        <td>Administrador Principal</td>
-                        <td>$9.990</td>
-                        <td>
-                            <button type="button" class="btn btn-info btn-sm">
-                                Ver
-                            </button>
+                        <td colspan="7" class="text-center text-muted">
+                            No hay ventas registradas.
                         </td>
                     </tr>
 
-                </tbody>
+                @endforelse
 
-            </table>
+            </tbody>
 
-        </div>
+        </table>
+
+        {{ $ventas->links('pagination::bootstrap-5') }}
+
     </div>
+</div>
 
 @endsection
