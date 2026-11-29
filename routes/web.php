@@ -54,6 +54,7 @@ Route::get('/login', [AuthController::class, 'mostrarLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'iniciarSesion'])
+    ->middleware('throttle:30,1,login-')
     ->name('login.procesar');
 
 Route::post('/logout', [AuthController::class, 'cerrarSesion'])
