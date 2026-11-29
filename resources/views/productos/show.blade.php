@@ -4,25 +4,54 @@
 
 @section('contenido')
 
+
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>
-            Detalle del producto
-        </h1>
 
-        <a href="{{ route('productos.edit', $producto->id_producto) }}" class="btn btn-warning">Editar</a>
+        <h1>Detalle del producto</h1>
 
-        <form action="{{ route('productos.destroy', $producto->id_producto) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de desactivar este producto?');">
-            @csrf
-            @method('DELETE')
+        <div class="d-flex gap-2">
 
-            <button type="submit" class="btn btn-danger"> Desactivar</button>
+            @if(auth()->user()->rol?->nombre === 'Administrador')
 
-        </form>
+                <a
+                    href="{{ route('productos.edit', $producto->id_producto) }}"
+                    class="btn btn-warning"
+                >
+                    Editar
+                </a>
 
-        <a href="{{ route('productos.index') }}" class="btn btn-secondary">
-            Volver
-        </a>
+                @if($producto->activo)
+
+                    <form
+                        action="{{ route('productos.destroy', $producto->id_producto) }}"
+                        method="POST"
+                        class="d-inline"
+                        onsubmit="return confirm('¿Está seguro de desactivar este producto?');"
+                    >
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit" class="btn btn-danger">
+                            Desactivar
+                        </button>
+
+                    </form>
+
+                @endif
+
+            @endif
+
+            <a
+                href="{{ route('productos.index') }}"
+                class="btn btn-secondary"
+            >
+                Volver
+            </a>
+
+        </div>
+
     </div>
+
 
     <div class="card">
         <div class="card-body">
