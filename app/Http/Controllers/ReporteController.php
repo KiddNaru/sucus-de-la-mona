@@ -105,13 +105,7 @@ class ReporteController extends Controller
             return $pedido->estadoActual();
         });
 
-        $estados = [
-            'pendiente',
-            'confirmado',
-            'completado',
-            'cancelado',
-            'vencido'
-        ];
+        $estados = array_keys(Pedido::ESTADOS);
 
         $totalPedidos = $pedidos->count();
 

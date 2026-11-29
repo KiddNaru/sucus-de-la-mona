@@ -16,7 +16,7 @@ class PedidoController extends Controller
         $request->validate([
             'codigo' => 'nullable|string|max:20',
             'cliente' => 'nullable|string|max:100',
-            'estado' => 'nullable|in:pendiente,confirmado,completado,cancelado,vencido',
+            'estado' => 'nullable|in:' . implode(',', array_keys(Pedido::ESTADOS)),
             'desde' => 'nullable|date_format:Y-m-d',
             'hasta' => 'nullable|date_format:Y-m-d'
         ]);
@@ -100,7 +100,7 @@ class PedidoController extends Controller
     public function actualizarEstado(Request $request, Pedido $pedido)
     {
         $datos = $request->validate([
-            'estado' => 'required|in:confirmado,cancelado'
+            'estado' => 'required|in:confirmado,en_preparacion,listo_para_retiro,cancelado'
         ]);
 
         DB::transaction(function () use ($datos, $pedido) {
@@ -115,7 +115,9 @@ class PedidoController extends Controller
 
             $transiciones = [
                 'pendiente' => ['confirmado', 'cancelado'],
-                'confirmado' => ['cancelado']
+                'confirmado' => ['en_preparacion', 'cancelado'],
+                'en_preparacion' => ['listo_para_retiro', 'cancelado'],
+                'listo_para_retiro' => ['cancelado']
             ];
 
             if (!in_array(

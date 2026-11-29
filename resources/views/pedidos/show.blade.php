@@ -30,13 +30,7 @@
 @php
     $estado = $pedido->estadoActual();
 
-    $color = match($estado) {
-        'pendiente' => 'warning',
-        'confirmado' => 'primary',
-        'completado' => 'success',
-        'cancelado' => 'danger',
-        default => 'secondary'
-    };
+    $color = \App\Models\Pedido::colorEstado($estado);
 @endphp
 
 <div class="row g-4 mb-4">
@@ -64,7 +58,7 @@
                     <strong>Estado:</strong>
 
                     <span class="badge bg-{{ $color }}">
-                        {{ ucfirst($estado) }}
+                        {{ \App\Models\Pedido::etiquetaEstado($estado) }}
                     </span>
                 </p>
 
@@ -172,6 +166,7 @@
 
 </div>
 
+
 <div class="card">
 
     <div class="card-header">
@@ -182,24 +177,47 @@
 
         <div class="d-flex flex-wrap gap-2">
 
-            @if($estado === 'pendiente')
+            @php
+                $siguienteEstado = match($estado) {
+                    'pendiente' => 'confirmado',
+                    'confirmado' => 'en_preparacion',
+                    'en_preparacion' => 'listo_para_retiro',
+                    default => null
+                };
 
-                <form action="{{ route('pedidos.estado', $pedido) }}" method="POST">
+                $textoBoton = match($estado) {
+                    'pendiente' => 'Confirmar pedido',
+                    'confirmado' => 'Iniciar preparación',
+                    'en_preparacion' => 'Marcar como listo para retiro',
+                    default => ''
+                };
+            @endphp
+
+            @if($siguienteEstado)
+
+                <form
+                    action="{{ route('pedidos.estado', $pedido) }}"
+                    method="POST"
+                >
 
                     @csrf
                     @method('PATCH')
 
-                    <input type="hidden" name="estado" value="confirmado">
+                    <input
+                        type="hidden"
+                        name="estado"
+                        value="{{ $siguienteEstado }}"
+                    >
 
                     <button type="submit" class="btn btn-primary">
-                        Confirmar pedido
+                        {{ $textoBoton }}
                     </button>
 
                 </form>
 
             @endif
 
-            @if(in_array($estado, ['pendiente', 'confirmado'], true))
+            @if(in_array($estado, \App\Models\Pedido::ESTADOS_RESERVA, true))
 
                 <form
                     action="{{ route('pedidos.estado', $pedido) }}"
@@ -228,29 +246,38 @@
 
         </div>
 
+        @if($estado === 'listo_para_retiro')
 
-        @if($estado === 'confirmado')
-
-            <div class="alert alert-info mt-3">
-                El pedido está confirmado y sus productos permanecen reservados.
+            <div class="alert alert-success mt-3">
+                El pedido está listo para ser retirado por el cliente.
+                Registra la venta al momento de concretar la entrega.
             </div>
 
             <form
                 action="{{ route('ventas.desdePedido', $pedido) }}"
                 method="POST"
-                onsubmit="return confirm('¿Confirmas la venta de este pedido? Se descontarán las unidades del inventario.');"
+                onsubmit="return confirm('¿Confirmas el retiro y la venta de este pedido? Se descontarán las unidades del inventario.');"
             >
+
                 @csrf
 
                 <button type="submit" class="btn btn-success">
-                    Registrar venta
+                    Registrar venta y retiro
                 </button>
+
             </form>
+
+        @elseif(in_array($estado, \App\Models\Pedido::ESTADOS_RESERVA, true))
+
+            <div class="alert alert-info mt-3 mb-0">
+                Los productos de este pedido permanecen reservados
+                hasta su retiro, cancelación o vencimiento.
+            </div>
 
         @elseif($estado === 'completado' && $pedido->venta)
 
             <div class="alert alert-success mt-3">
-                Este pedido tiene una venta registrada.
+                Este pedido fue retirado y tiene una venta registrada.
             </div>
 
             <a
@@ -262,9 +289,9 @@
 
         @endif
 
-
     </div>
 
 </div>
+
 
 @endsection

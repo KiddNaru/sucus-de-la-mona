@@ -55,14 +55,7 @@
         @php
             $estado = $pedido->estadoActual();
 
-            $colorEstado = match($estado) {
-                'pendiente' => 'warning',
-                'confirmado' => 'primary',
-                'completado' => 'success',
-                'cancelado' => 'danger',
-                'vencido' => 'secondary',
-                default => 'secondary'
-            };
+            $colorEstado = \App\Models\Pedido::colorEstado($estado);
         @endphp
 
 
@@ -85,7 +78,7 @@
                         <p class="text-muted mb-1">Estado</p>
 
                         <span class="badge bg-{{ $colorEstado }} fs-6">
-                            {{ ucfirst($estado) }}
+                            {{ \App\Models\Pedido::etiquetaEstado($estado) }}
                         </span>
                     </div>
 

@@ -108,9 +108,9 @@ class VentaController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($pedidoActual->estadoActual() !== 'confirmado') {
+            if ($pedidoActual->estadoActual() !== 'listo_para_retiro') {
                 throw ValidationException::withMessages([
-                    'venta' => 'Solo se pueden vender pedidos confirmados y vigentes.'
+                    'venta' => 'Solo se pueden vender pedidos listos para retiro y vigentes.'
                 ]);
             }
 

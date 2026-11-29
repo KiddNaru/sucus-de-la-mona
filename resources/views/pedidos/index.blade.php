@@ -61,12 +61,12 @@
                     <select name="estado" class="form-select">
                         <option value="">Todos</option>
 
-                        @foreach(['pendiente', 'confirmado', 'completado', 'cancelado', 'vencido'] as $estado)
+                        @foreach(array_keys(\App\Models\Pedido::ESTADOS) as $estado)
                             <option
                                 value="{{ $estado }}"
                                 @selected(request('estado') === $estado)
                             >
-                                {{ ucfirst($estado) }}
+                                {{ \App\Models\Pedido::etiquetaEstado($estado) }}
                             </option>
                         @endforeach
                     </select>
@@ -139,13 +139,7 @@
                     @php
                         $estado = $pedido->estadoActual();
 
-                        $color = match($estado) {
-                            'pendiente' => 'warning',
-                            'confirmado' => 'primary',
-                            'completado' => 'success',
-                            'cancelado' => 'danger',
-                            default => 'secondary'
-                        };
+                        $color = \App\Models\Pedido::colorEstado($estado);
                     @endphp
 
                     <tr>
@@ -163,7 +157,7 @@
 
                         <td>
                             <span class="badge bg-{{ $color }}">
-                                {{ ucfirst($estado) }}
+                                {{ \App\Models\Pedido::etiquetaEstado($estado) }}
                             </span>
                         </td>
 

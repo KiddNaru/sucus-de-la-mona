@@ -63,7 +63,7 @@
         <div class="card shadow-sm h-100">
             <div class="card-body">
 
-                <p class="text-muted mb-2">Pedidos confirmados</p>
+                <p class="text-muted mb-2">Pedidos en gestion</p>
 
                 <h3 class="text-primary mb-0">
                     {{ $pedidosConfirmados }}
@@ -189,13 +189,7 @@
                     @php
                         $estado = $pedido->estadoActual();
 
-                        $color = match($estado) {
-                            'pendiente' => 'warning',
-                            'confirmado' => 'primary',
-                            'completado' => 'success',
-                            'cancelado' => 'danger',
-                            default => 'secondary'
-                        };
+                        $color = \App\Models\Pedido::colorEstado($estado);
                     @endphp
 
                     <tr>
@@ -210,7 +204,7 @@
 
                         <td>
                             <span class="badge bg-{{ $color }}">
-                                {{ ucfirst($estado) }}
+                                {{ \App\Models\Pedido::etiquetaEstado($estado) }}
                             </span>
                         </td>
 

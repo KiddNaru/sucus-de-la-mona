@@ -10,8 +10,24 @@ use App\Models\MovimientoStock;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Models\Pedido;
 
 class ProductoController extends Controller{
+
+
+    private function consultarProductos()
+    {
+        return Producto::with('categoria')
+            ->withSum([
+                'detallesPedido as stock_reservado' => function ($consulta) {
+                    $consulta->whereHas('pedido', function ($pedido) {
+                        $pedido->whereIn('estado', Pedido::ESTADOS_RESERVA)
+                            ->where('fecha_vencimiento', '>', now());
+                    });
+                }
+            ], 'cantidad');
+    }
+
 
     public function index(Request $request){
         $request->validate([
@@ -21,7 +37,7 @@ class ProductoController extends Controller{
             'stock_max' => 'nullable|integer|min:0'
         ]);
 
-        $consulta = Producto::with('categoria');
+        $consulta = $this->consultarProductos();
 
         if ($request->filled('nombre')){
             $consulta->where('nombre', 'like', '%' . $request->nombre . '%');
@@ -111,11 +127,16 @@ class ProductoController extends Controller{
     }
 
 
-    public function show(Producto $producto){
-        $producto->load('categoria');
+
+    public function show(Producto $producto)
+    {
+        $producto = $this->consultarProductos()
+            ->where('id_producto', $producto->id_producto)
+            ->firstOrFail();
 
         return view('productos.show', compact('producto'));
     }
+
 
     public function edit(Producto $producto){
         $categorias = Categoria::where('activo', true)

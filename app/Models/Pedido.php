@@ -42,7 +42,42 @@ class Pedido extends Model
         return $this->hasMany(DetallePedido::class, 'id_pedido', 'id_pedido');
     }
 
-    public const ESTADOS_RESERVA = ['pendiente', 'confirmado'];
+
+    public const ESTADOS_RESERVA = [
+        'pendiente',
+        'confirmado',
+        'en_preparacion',
+        'listo_para_retiro'
+    ];
+
+    public const ESTADOS = [
+        'pendiente' => 'Pendiente',
+        'confirmado' => 'Confirmado',
+        'en_preparacion' => 'En preparación',
+        'listo_para_retiro' => 'Listo para retiro',
+        'completado' => 'Retirado',
+        'cancelado' => 'Cancelado',
+        'vencido' => 'Vencido'
+    ];
+
+    public static function etiquetaEstado(string $estado): string
+    {
+        return self::ESTADOS[$estado] ?? ucfirst($estado);
+    }
+
+    public static function colorEstado(string $estado): string
+    {
+        return match($estado) {
+            'pendiente' => 'warning',
+            'confirmado' => 'primary',
+            'en_preparacion' => 'info',
+            'listo_para_retiro' => 'dark',
+            'completado' => 'success',
+            'cancelado' => 'danger',
+            default => 'secondary'
+        };
+    }
+
 
     public function estadoActual(): string
     {

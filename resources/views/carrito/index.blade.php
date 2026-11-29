@@ -167,19 +167,25 @@
                         >
                     </div>
 
+                    
                     <div class="col-md-12">
-                        <label class="form-label">
-                            Correo electrónico (opcional)
+
+                        <label for="correo" class="form-label">
+                            Correo electrónico
                         </label>
 
                         <input
                             type="email"
+                            id="correo"
                             name="correo"
                             class="form-control"
                             value="{{ old('correo') }}"
                             maxlength="150"
+                            required
                         >
+
                     </div>
+
 
                     <div class="col-12">
                         <div class="alert alert-info">

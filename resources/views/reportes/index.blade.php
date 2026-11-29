@@ -311,20 +311,14 @@
                     ? round(($cantidad / $totalPedidos) * 100, 1)
                     : 0;
 
-                $color = match($estado) {
-                    'pendiente' => 'warning',
-                    'confirmado' => 'primary',
-                    'completado' => 'success',
-                    'cancelado' => 'danger',
-                    default => 'secondary'
-                };
+                $color = \App\Models\Pedido::colorEstado($estado);
             @endphp
 
             <div class="mb-3">
 
                 <div class="d-flex justify-content-between mb-1">
 
-                    <strong>{{ ucfirst($estado) }}</strong>
+                    <strong>{{ \App\Models\Pedido::etiquetaEstado($estado) }}</strong>
 
                     <span>
                         {{ $cantidad }} pedidos ({{ $porcentaje }}%)
@@ -335,7 +329,7 @@
                 <div
                     class="progress"
                     role="progressbar"
-                    aria-label="{{ ucfirst($estado) }}"
+                    aria-label="{{ \App\Models\Pedido::etiquetaEstado($estado) }}"
                     aria-valuenow="{{ $porcentaje }}"
                     aria-valuemin="0"
                     aria-valuemax="100"

@@ -18,8 +18,12 @@ class PedidoPublicoController extends Controller
         $datos = $request->validate([
             'nombre' => 'required|string|max:100',
             'telefono' => 'required|string|max:20',
-            'correo' => 'nullable|email|max:150'
+            'correo' => 'required|email|max:150'
         ]);
+
+        $datos['correo'] = strtolower(trim($datos['correo']));
+        $datos['nombre'] = trim($datos['nombre']);
+        $datos['telefono'] = trim($datos['telefono']);
 
         $carrito = session('carrito', []);
 
@@ -106,7 +110,27 @@ class PedidoPublicoController extends Controller
                 ];
             }
 
-            $cliente = Cliente::create($datos);
+
+            Cliente::upsert(
+                [$datos],
+                ['correo'],
+                ['correo']
+            );
+
+            $cliente = Cliente::where('correo', $datos['correo'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                mb_strtolower($cliente->nombre) !== mb_strtolower($datos['nombre']) ||
+                $cliente->telefono !== $datos['telefono']
+            ) {
+                throw ValidationException::withMessages([
+                    'correo' => 'No fue posible utilizar los datos de contacto ingresados. '
+                        . 'Verifica la información o comunícate con el negocio.'
+                ]);
+            }
+
 
             $codigo = 'PED-' . strtoupper(Str::random(12));
 

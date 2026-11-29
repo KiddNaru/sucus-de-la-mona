@@ -33,7 +33,11 @@ class DashboardController extends Controller
             ->where('fecha_vencimiento', '>', $ahora)
             ->count();
 
-        $pedidosConfirmados = Pedido::where('estado', 'confirmado')
+        $pedidosConfirmados = Pedido::whereIn('estado', [
+                'confirmado',
+                'en_preparacion',
+                'listo_para_retiro'
+            ])
             ->where('fecha_vencimiento', '>', $ahora)
             ->count();
 

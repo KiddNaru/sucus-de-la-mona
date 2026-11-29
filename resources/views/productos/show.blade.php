@@ -57,10 +57,50 @@
                 ${{ number_format($producto->precio, 0, ',', '.') }}
             </div>
 
-            <div class="mb-3">
-                <strong>Stock:</strong>
-                {{ $producto->stock }}
+
+            @php
+                $stockFisico = (int) $producto->stock;
+                $stockReservado = (int) ($producto->stock_reservado ?? 0);
+                $stockDisponible = max(0, $stockFisico - $stockReservado);
+            @endphp
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <strong>Stock físico</strong>
+                        <h3 class="mb-0 mt-2">
+                            {{ $stockFisico }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <strong>Stock reservado</strong>
+                        <h3 class="text-warning mb-0 mt-2">
+                            {{ $stockReservado }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <strong>Stock disponible</strong>
+                        <h3 class="{{ $stockDisponible === 0 ? 'text-danger' : 'text-success' }} mb-0 mt-2">
+                            {{ $stockDisponible }}
+                        </h3>
+                    </div>
+                </div>
+
             </div>
+
+            @if(!$producto->activo)
+                <div class="alert alert-secondary">
+                    Este producto está inactivo y no admite nuevas ventas.
+                </div>
+            @endif
+
 
             <div class="mb-3">
                 <strong>Estado:</strong>

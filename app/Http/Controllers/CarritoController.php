@@ -8,6 +8,7 @@ use App\Models\Pedido;
 
 class CarritoController extends Controller
 {
+    
     private function consultarProductos()
     {
         return Producto::where('activo', true)
@@ -17,12 +18,13 @@ class CarritoController extends Controller
             ->withSum([
                 'detallesPedido as stock_reservado' => function ($consulta) {
                     $consulta->whereHas('pedido', function ($pedido) {
-                        $pedido->where('estado', 'pendiente')
+                        $pedido->whereIn('estado', Pedido::ESTADOS_RESERVA)
                             ->where('fecha_vencimiento', '>', now());
                     });
                 }
             ], 'cantidad');
     }
+
 
     private function obtenerDisponibles(Producto $producto): int
     {

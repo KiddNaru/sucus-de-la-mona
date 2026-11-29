@@ -54,7 +54,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <label class="form-label">Stock mínimo</label>
+                        <label class="form-label">Stock fisico minimo</label>
 
                         <input
                             type="number"
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <label class="form-label">Stock máximo</label>
+                        <label class="form-label">Stock fisico maximo</label>
 
                         <input
                             type="number"
@@ -104,15 +104,17 @@
     @endif
 
     <div class="card">
-        <div class="card-body">
-            <table class="table table-striped">
+        <div class="card-body table-responsive">
+            <table class="table table-striped align-middle">
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Nombre</th>
                         <th>Categoría</th>
                         <th>Precio</th>
-                        <th>Stock</th>
+                        <th>Stock físico</th>
+                        <th>Reservado</th>
+                        <th>Disponible</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
@@ -132,9 +134,39 @@
                             <td>
                                 ${{ number_format($producto->precio, 0, ',', '.') }}
                             </td>
+
+                            @php
+                                $stockFisico = (int) $producto->stock;
+                                $stockReservado = (int) ($producto->stock_reservado ?? 0);
+                                $stockDisponible = max(0, $stockFisico - $stockReservado);
+                            @endphp
+
                             <td>
-                                {{ $producto->stock }}
+                                {{ $stockFisico }}
                             </td>
+
+                            <td>
+                                <span class="text-warning fw-bold">
+                                    {{ $stockReservado }}
+                                </span>
+                            </td>
+
+                            <td>
+                                @if($stockDisponible === 0)
+                                    <span class="badge bg-danger">
+                                        {{ $stockDisponible }}
+                                    </span>
+                                @elseif($stockDisponible <= 5)
+                                    <span class="badge bg-warning text-dark">
+                                        {{ $stockDisponible }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-success">
+                                        {{ $stockDisponible }}
+                                    </span>
+                                @endif
+                            </td>
+
                             <td>
                                 @if ($producto->activo)
                                     Activo
@@ -152,7 +184,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="6" class="text-center">
+                            <td colspan="9" class="text-center">
                                 No hay productos registrados.
                             </td>
                         </tr>

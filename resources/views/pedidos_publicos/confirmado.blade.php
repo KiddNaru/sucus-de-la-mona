@@ -34,7 +34,7 @@
 
         <p>
             <strong>Estado:</strong>
-            {{ ucfirst($pedido->estadoActual()) }}
+            {{ \App\Models\Pedido::etiquetaEstado($pedido->estadoActual()) }}
         </p>
 
         <p>
