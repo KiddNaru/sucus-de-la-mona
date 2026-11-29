@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\Pedido;
+use Illuminate\Support\Facades\Validator;
 
 class ProductoController extends Controller{
 
@@ -30,12 +31,41 @@ class ProductoController extends Controller{
 
 
     public function index(Request $request){
-        $request->validate([
-            'nombre' => 'nullable|string|max:100',
-            'id_categoria' => 'nullable|integer|exists:categorias,id_categoria',
-            'stock_min' => 'nullable|integer|min:0',
-            'stock_max' => 'nullable|integer|min:0'
-        ]);
+
+    $validator = Validator::make($request->all(), [
+        'nombre' => 'nullable|string|max:100',
+        'id_categoria' => 'nullable|integer|exists:categorias,id_categoria',
+        'stock_min' => 'nullable|integer|min:0|max:65535',
+        'stock_max' => 'nullable|integer|min:0|max:65535'
+    ], [
+        'nombre.max' => 'El nombre no puede superar los 100 caracteres.',
+        'id_categoria.exists' => 'La categoría seleccionada no existe.',
+        'stock_min.integer' => 'El stock mínimo debe ser un número entero.',
+        'stock_min.min' => 'El stock mínimo no puede ser negativo.',
+        'stock_min.max' => 'El stock mínimo no puede superar las 65535 unidades.',
+        'stock_max.integer' => 'El stock máximo debe ser un número entero.',
+        'stock_max.min' => 'El stock máximo no puede ser negativo.',
+        'stock_max.max' => 'El stock máximo no puede superar las 65535 unidades.'
+    ]);
+
+    if ($validator->fails()) {
+        return redirect()
+            ->route('productos.index')
+            ->withErrors($validator);
+    }
+
+    if (
+        $request->filled('stock_min') &&
+        $request->filled('stock_max') &&
+        (int) $request->stock_min > (int) $request->stock_max
+    ) {
+        return redirect()
+            ->route('productos.index')
+            ->withErrors([
+                'stock_max' => 'El stock máximo no puede ser inferior al mínimo.'
+            ]);
+    }
+
 
         $consulta = $this->consultarProductos();
 
