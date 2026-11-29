@@ -83,7 +83,7 @@ class ProductoController extends Controller{
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
         ]);
 
-        $datos['activo'] = $request->has('activo');
+        $datos['activo'] = $request->boolean('activo');
 
         $rutaImagen = null;
 
@@ -164,7 +164,7 @@ class ProductoController extends Controller{
         'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
         ]);
 
-        $datos['activo'] = $request->has('activo');
+        $datos['activo'] = $request->boolean('activo');
 
         $imagenAnterior = $producto->imagen;
 
