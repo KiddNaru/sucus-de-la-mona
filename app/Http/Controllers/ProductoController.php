@@ -77,7 +77,7 @@ class ProductoController extends Controller{
             'id_categoria' => ['required','integer',Rule::exists('categorias', 'id_categoria')->where('activo', true)],
             'nombre' => 'required|string|max:100',
             'descripcion' => 'nullable|string|max:255',
-            'precio' => 'required|integer|min:0',
+            'precio' => 'required|integer|min:0|max:2147483647',
             'stock' => 'required|integer|min:0|max:65535',
             'activo' => 'nullable|boolean',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
@@ -159,7 +159,7 @@ class ProductoController extends Controller{
         ],
         'nombre' => 'required|string|max:100',
         'descripcion' => 'nullable|string|max:255',
-        'precio' => 'required|integer|min:0',
+        'precio' => 'required|integer|min:0|max:2147483647',
         'activo' => 'nullable|boolean',
         'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120'
         ]);
